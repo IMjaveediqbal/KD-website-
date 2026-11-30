@@ -1,0 +1,4 @@
+CREATE TYPE "AdminRole" AS ENUM ('ADMIN', 'SUPER_ADMIN');
+
+ALTER TABLE "AdminAccount"
+  ADD COLUMN "role" "AdminRole" NOT NULL DEFAULT 'ADMIN';

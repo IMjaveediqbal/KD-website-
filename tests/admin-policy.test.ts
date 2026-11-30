@@ -2,12 +2,25 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildModerationUpdate,
+  canChangeSecuritySettings,
+  canManageAdministrators,
+  isAdminRole,
   isContributionReviewable,
   isModerationDecision,
   isModerationNoteValid,
 } from "../lib/admin-policy";
 
 const now = new Date("2026-11-09T12:00:00.000Z");
+
+test("admin roles are separate and Super Admin alone manages administrators and security", () => {
+  assert.equal(isAdminRole("ADMIN"), true);
+  assert.equal(isAdminRole("SUPER_ADMIN"), true);
+  assert.equal(isAdminRole("CONTRIBUTOR"), false);
+  assert.equal(canManageAdministrators("ADMIN"), false);
+  assert.equal(canManageAdministrators("SUPER_ADMIN"), true);
+  assert.equal(canChangeSecuritySettings("ADMIN"), false);
+  assert.equal(canChangeSecuritySettings("SUPER_ADMIN"), true);
+});
 
 test("only submitted and active review-queue contributions can be moderated", () => {
   for (const status of ["SUBMITTED", "UNDER_REVIEW", "EXPERT_REVIEW"]) {

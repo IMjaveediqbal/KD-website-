@@ -38,7 +38,6 @@ export async function destroyAdminSession(adminId?: string) {
       await revokeAdminSession(prisma, token, adminId);
     }
   } finally {
-    // Clear the browser cookie even if the database revocation fails.
     store.delete(ADMIN_SESSION_COOKIE);
   }
 }
@@ -50,7 +49,7 @@ export async function getCurrentAdmin() {
 
   const session = await prisma.adminSession.findUnique({
     where: { tokenHash: hashToken(token) },
-    include: { admin: { select: { id: true, email: true, displayName: true, status: true } } },
+    include: { admin: { select: { id: true, email: true, displayName: true, role: true, status: true } } },
   });
 
   if (!session || !isAdminSessionUsable(session)) {
@@ -68,6 +67,7 @@ export async function getCurrentAdmin() {
     id: session.admin.id,
     email: session.admin.email,
     displayName: session.admin.displayName,
+    role: session.admin.role,
   };
 }
 
@@ -77,3 +77,8 @@ export async function requireAdmin() {
   return admin;
 }
 
+export async function requireSuperAdmin() {
+  const admin = await requireAdmin();
+  if (admin.role !== "SUPER_ADMIN") throw new Error("ADMIN_FORBIDDEN");
+  return admin;
+}

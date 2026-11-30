@@ -1,3 +1,18 @@
+export const adminRoles = ["ADMIN", "SUPER_ADMIN"] as const;
+export type AdminRole = (typeof adminRoles)[number];
+
+export function isAdminRole(value: string): value is AdminRole {
+  return adminRoles.some((role) => role === value);
+}
+
+export function canManageAdministrators(role: string): boolean {
+  return role === "SUPER_ADMIN";
+}
+
+export function canChangeSecuritySettings(role: string): boolean {
+  return role === "SUPER_ADMIN";
+}
+
 export const moderationDecisions = [
   "VALIDATED",
   "NEEDS_CORRECTION",
