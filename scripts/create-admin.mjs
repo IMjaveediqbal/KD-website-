@@ -15,7 +15,7 @@ async function main() {
   if (password.length < 14 || password.length > 128) {
     throw new Error("ADMIN_PASSWORD must be between 14 and 128 characters.");
   }
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new Error("ADMIN_EMAIL must be a valid email address.");
   }
   if (role !== "ADMIN" && role !== "SUPER_ADMIN") {
