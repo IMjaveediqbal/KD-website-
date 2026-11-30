@@ -26,6 +26,11 @@ enum AdminStatus {
   DISABLED
 }
 
+enum AdminRole {
+  ADMIN
+  SUPER_ADMIN
+}
+
 enum ContributionStatus {
   DRAFT
   QUEUED
@@ -102,6 +107,7 @@ model AdminAccount {
   email        String        @unique
   passwordHash String
   displayName  String?
+  role         AdminRole     @default(ADMIN)
   status       AdminStatus   @default(ACTIVE)
   lastLoginAt  DateTime?
   createdAt    DateTime      @default(now())
