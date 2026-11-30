@@ -97,7 +97,7 @@ export async function POST(request: Request) {
     });
 
     return NextResponse.json({
-      admin: { id: admin.id, email: admin.email, displayName: admin.displayName },
+      admin: { id: admin.id, email: admin.email, displayName: admin.displayName, role: admin.role },
     });
   } catch {
     return NextResponse.json({ error: "Unable to sign in." }, { status: 500 });
