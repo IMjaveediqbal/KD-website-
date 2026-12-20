@@ -12,12 +12,11 @@ function duplicateGroups(users, field) {
 
   return [...groups.entries()]
     .filter(([, ids]) => ids.length > 1)
-    .map(([, userIds]) => ({
-      groupId: `group-${userIds.slice().sort().join("-")}`,
+    .map(([, userIds], index) => ({
+      groupId: `duplicate-group-${index + 1}`,
       userIds: userIds.sort(),
       count: userIds.length,
-    }))
-    .sort((a, b) => a.groupId.localeCompare(b.groupId));
+    }));
 }
 
 /**
