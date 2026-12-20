@@ -1,67 +1,55 @@
-# Administrator provisioning and operations
+# Account and administrator provisioning
 
-Administrator accounts are intentionally separate from public contributor accounts. There is no public administrator registration endpoint and changing a public user's `role` does not grant access to the administrator workspace.
+## Public registration
 
-## First-time setup
+Every person registers through the ordinary public registration flow. The server creates one canonical User account:
 
-1. Configure `DATABASE_URL` and `AUTH_SECRET` (a cryptographically random secret of at least 32 bytes). For local development, copy `.env.example` to `.env`; leave `APP_BASE_URL` and `APP_ALLOWED_ORIGINS` empty unless you specifically need an additional trusted origin. Never commit `.env`.
+    Register → User account → CONTRIBUTOR (Level 0)
 
-   Local development automatically checks the browser Origin against the actual request origin, including the active port. You can run Next.js on a different port (for example, with `npm run dev -- --port 3100`) without editing origin configuration.
+The public form never accepts a role. Registration and login use the same credentials for every role.
 
-   In production, set `APP_BASE_URL` to the exact public origin (scheme, hostname, and optional port), such as `https://dataset.example.org`. If the same deployment must accept additional preview or alternate origins, list each exact origin in `APP_ALLOWED_ORIGINS`, separated by commas. Do not use wildcards.
-2. Install dependencies and generate the Prisma client:
+## Promotion of an existing account
 
-   ```bash
-   npm install
-   npx prisma generate
-   ```
+An authorized ADMIN or SUPER_ADMIN searches for an existing contributor in the separate KDA Admin Website and promotes that exact User record.
 
-3. Apply the committed database migration:
+    Existing contributor → Admin Website promotion → same User ID
+    → refreshed authorization → new permissions
 
-   ```bash
-   npx prisma migrate deploy
-   ```
+The user's email, username, password, and account ID remain unchanged. Promotion does not create a second staff account, reset the password, or send an invitation email.
 
-4. Provision the first administrator from a trusted operator terminal. Do not put the password in source control, a shell history, or a committed environment file.
+## Authority
 
-   macOS/Linux:
+- ADMIN can promote/demote existing contributors to VALIDATOR, EXPERT, RESEARCHER, MODERATOR, DATA_STEWARD, and AUDITOR.
+- SUPER_ADMIN can perform those promotions and appoint/revoke ADMIN accounts.
+- ADMIN cannot modify ADMIN/SUPER_ADMIN accounts or grant ADMIN/SUPER_ADMIN.
+- No application endpoint can grant SUPER_ADMIN.
+- Initial SUPER_ADMIN is bootstrapped by a trusted operator using an existing account.
 
-   ```bash
-   export ADMIN_EMAIL="admin@example.org"
-   read -s -p "Administrator password: " ADMIN_PASSWORD; echo
-   export ADMIN_PASSWORD
-   npm run admin:create
-   unset ADMIN_EMAIL ADMIN_PASSWORD
-   ```
+## Initial Super Admin bootstrap
 
-   Windows PowerShell:
+1. The intended owner first creates an ordinary contributor account through public registration.
+2. Apply database migrations and generate the Prisma client.
+3. From a trusted operator environment, set SUPER_ADMIN_EMAIL to the exact registered account email and CONFIRM_SUPER_ADMIN_BOOTSTRAP=YES.
+4. Run npm run admin:bootstrap-super-admin.
+5. The script refuses to run if the account does not exist, is inactive, or a SUPER_ADMIN already exists. It changes the existing User.role and writes a bootstrap audit event. It never creates a second identity or handles a password.
 
-   ```powershell
-   $env:ADMIN_EMAIL = "admin@example.org"
-   $secure = Read-Host "Administrator password" -AsSecureString
-   $BSTR = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secure)
-   $env:ADMIN_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($BSTR)
-   npm run admin:create
-   Remove-Item Env:ADMIN_EMAIL, Env:ADMIN_PASSWORD
-   [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($BSTR)
-   ```
+Never put credentials or database secrets in source control. Use a protected operator environment and remove temporary environment variables after execution.
 
-   The password must be 14–128 characters. The provisioning command refuses to overwrite an existing administrator account.
+## Legacy administrator data
 
-5. Visit `/admin/login`. Never expose the provisioning command as a public web endpoint.
+AdminAccount/AdminSession/AdminAuditLog are legacy structures. The old AdminAccount password hashes are invalidated; they are not a valid login path. Existing legacy administrator records must be linked to canonical User records only after verified identity proof. Do not merge by email alone. Preserve old IDs, audit references, and migration provenance until the historical references are safely reconciled.
 
-## Security behavior
+## Security requirements
 
-- Admin identities, sessions, and audit events use dedicated database tables.
-- Admin sessions use a random opaque token; only its SHA-256 hash is stored in the database.
-- The browser cookie is HttpOnly, SameSite=Strict, expires after eight hours, and is Secure in production.
-- Disabled administrators and revoked or expired sessions are rejected server-side.
-- Failed admin sign-in attempts are throttled persistently by a keyed email-and-client-address identifier.
-- Contribution moderation (including the legacy validation API), the review queue, user-status changes, and audio playback URL issuance are additionally limited to 30 requests per administrator, action, and client address per minute. These buckets share the persistent HMAC-keyed rate-limit table; a limiter/database failure returns 503 rather than allowing the privileged action.
-- Admin login and logout require a trusted request Origin. In development, the expected origin follows the actual request host and port. In production, `APP_BASE_URL` and/or comma-separated `APP_ALLOWED_ORIGINS` must explicitly list exact trusted origins; an arbitrary Host or forwarded-host header is never used to expand the allow-list. Configure the hosting proxy to set trusted client-address headers.
-- Login and logout events are written to the administrator audit log.
-- Every future admin API must authenticate with `getCurrentAdmin()` / `requireAdmin()`; hiding a link or protecting only a page is not authorization. Add `checkAdminApiRateLimit()` to each privileged endpoint and choose a suitable per-action threshold.
+- Role and contributorLevel are server-owned fields.
+- Profile updates cannot set or change role or contributorLevel.
+- Promotion requires an authenticated actor, current trusted role, target User ID, permitted transition, and meaningful reason.
+- Role changes and privileged operations are audited.
+- User sessions resolve the current role from the canonical User record, so promotion and demotion apply without creating new credentials.
+- Admin and Super Admin require MFA before production; step-up authentication is required for sensitive operations.
+- Every privileged API checks authorization server-side; UI route guards are not a security boundary.
+- The separate Admin Panel uses trusted SSO and the canonical API. It must not connect directly to the database or Firebase.
 
-## Production hardening still required
+## Rollout gates
 
-Before public production launch, extend persistent rate limiting to any new privileged endpoints, add edge-level rate limiting/WAF rules, MFA or passkeys, an audited password-rotation and recovery procedure, alerting for repeated failures, and automated security tests. Application limits are not a substitute for edge protection against distributed attacks. Do not rely on application-level throttling as the only defense against distributed attacks.
+Do not deploy this change until Prisma schema validation, fresh migration tests, migration-from-existing-data tests, authorization tests, session revocation tests, and the Admin Panel SSO/API integration plan have been reviewed.
