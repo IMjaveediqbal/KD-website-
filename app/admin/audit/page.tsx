@@ -9,7 +9,7 @@ type Props = { searchParams: Promise<{ q?: string; page?: string }> };
 
 export default async function AdminAuditPage({ searchParams }: Props) {
   const admin = await getCurrentAdmin();
-  if (!admin) redirect("/admin/login");
+  if (!admin) redirect("/login");
 
   const params = await searchParams;
   const query = (params.q || "").trim().slice(0, 80);
@@ -20,22 +20,22 @@ export default async function AdminAuditPage({ searchParams }: Props) {
       { action: { contains: query, mode: "insensitive" as const } },
       { targetType: { contains: query, mode: "insensitive" as const } },
       { targetId: { contains: query, mode: "insensitive" as const } },
-      { admin: { email: { contains: query, mode: "insensitive" as const } } },
-      { admin: { displayName: { contains: query, mode: "insensitive" as const } } },
+      { actor: { email: { contains: query, mode: "insensitive" as const } } },
+      { actor: { displayName: { contains: query, mode: "insensitive" as const } } },
     ],
   } : {};
 
-  const total = await prisma.adminAuditLog.count({ where });
+  const total = await prisma.auditLog.count({ where });
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const page = Math.min(requestedPage, pages);
-  const entries = await prisma.adminAuditLog.findMany({
+  const entries = await prisma.auditLog.findMany({
     where,
     orderBy: { createdAt: "desc" },
     skip: (page - 1) * pageSize,
     take: pageSize,
     select: {
       id: true, action: true, targetType: true, targetId: true, metadata: true, createdAt: true,
-      admin: { select: { email: true, displayName: true } },
+      actor: { select: { email: true, displayName: true } },
     },
   });
 
@@ -56,7 +56,7 @@ export default async function AdminAuditPage({ searchParams }: Props) {
             <article className="reviewCard auditCard" key={entry.id}>
               <div className="reviewMeta"><span>{entry.action.replaceAll("_", " ")}</span><span>{entry.createdAt.toLocaleString()}</span></div>
               <h2>{entry.targetType}{entry.targetId ? ` · ${entry.targetId}` : ""}</h2>
-              <p>Administrator: {entry.admin.displayName || entry.admin.email}</p>
+              <p>Actor: {entry.actor?.displayName || entry.actor?.email || "System"}</p>
               {entry.metadata !== null && <details><summary>Event metadata</summary><pre>{JSON.stringify(entry.metadata, null, 2)}</pre></details>}
             </article>
           ))}
