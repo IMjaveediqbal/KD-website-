@@ -11,11 +11,12 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
   const { id } = await context.params;
   const body = await request.json().catch(() => null) as { decision?: string; notes?: string } | null;
   if (!body || !body.decision || !decisions.has(body.decision) || (body.notes && body.notes.length > 4000)) return NextResponse.json({ error: "Invalid validation decision." }, { status: 400 });
+  const decision = body.decision;
   const item = await prisma.contribution.findUnique({ where: { id } });
   if (!item) return NextResponse.json({ error: "Contribution not found." }, { status: 404 });
   if (!["SUBMITTED","UNDER_REVIEW","EXPERT_REVIEW"].includes(item.status)) return NextResponse.json({ error: "Contribution is not awaiting validation." }, { status: 409 });
 
-  const nextStatus = body.decision === "VALIDATE" ? "VALIDATED" : body.decision === "NEEDS_CORRECTION" ? "NEEDS_CORRECTION" : body.decision === "REJECT" ? "REJECTED" : body.decision === "EXPERT_REVIEW" ? "EXPERT_REVIEW" : "DUPLICATE";
+  const nextStatus = decision === "VALIDATE" ? "VALIDATED" : decision === "NEEDS_CORRECTION" ? "NEEDS_CORRECTION" : decision === "REJECT" ? "REJECTED" : decision === "EXPERT_REVIEW" ? "EXPERT_REVIEW" : "DUPLICATE";
   const updated = await prisma.$transaction(async tx => {
     const contribution = await tx.contribution.update({
       where: { id },
@@ -28,8 +29,8 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       },
       select: { id:true, status:true, validatedAt:true, validatedBy:true, rejectionReason:true, correctionNote:true },
     });
-    await tx.validationRecord.create({ data: { contributionId: id, validatorId: user.id, decision: body.decision, notes: body.notes || null } });
-    await tx.auditLog.create({ data: { actorId: user.id, action: "CONTRIBUTION_VALIDATION", targetType: "Contribution", targetId: id, metadata: { decision: body.decision } } });
+    await tx.validationRecord.create({ data: { contributionId: id, validatorId: user.id, decision, notes: body.notes || null } });
+    await tx.auditLog.create({ data: { actorId: user.id, action: "CONTRIBUTION_VALIDATION", targetType: "Contribution", targetId: id, metadata: { decision } } });
     return contribution;
   });
   return NextResponse.json({ contribution: updated });
