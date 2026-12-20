@@ -41,6 +41,8 @@ export async function POST(request: Request) {
         passwordHash,
         displayName,
         username: normalizedUsername || undefined,
+        role: "CONTRIBUTOR",
+        contributorLevel: 0,
         profile: { create: { preferredUiLanguage: "en" } },
       },
       select: { id: true, email: true, displayName: true, username: true },
