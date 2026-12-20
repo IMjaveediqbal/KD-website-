@@ -14,7 +14,7 @@ const allowedFilters: Array<ContributionStatus | "REVIEW" | "ALL"> = ["REVIEW", 
 
 export default async function AdminContributionsPage({ searchParams }: Props) {
   const admin = await getCurrentAdmin();
-  if (!admin) redirect("/admin/login");
+  if (!admin) redirect("/login");
 
   const params = await searchParams;
   const rawStatus = params.status || "REVIEW";
