@@ -37,3 +37,8 @@ The target KDA architecture uses one logical account and one credential authorit
 Contributor Level (Level 0, Level 1, Level 2, etc.) is separate from the security role. A level never grants permissions automatically. Role changes are explicit, backend-authorized, and audited.
 
 See [Identity and progression](docs/identity-and-progression.md) for the current implementation gap and staged migration requirements. Firebase remains transitional until the canonical backend migration gates pass.
+
+
+## Canonical account mapping
+
+The Website schema has an additive, nullable `canonicalAccountId` mapping to the shared KDA identity service. Existing Website user IDs and contribution ownership remain unchanged; no account is linked by matching email alone. See [the mapping and migration guide](docs/identity/canonical-account-mapping.md) before running any database migration.
