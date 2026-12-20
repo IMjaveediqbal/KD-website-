@@ -5,13 +5,6 @@ export function isUserSessionUsable(
   return session.expiresAt > now && session.user.status === "ACTIVE";
 }
 
-export function isAdminSessionUsable(
-  session: { expiresAt: Date; revokedAt: Date | null; admin: { status: string } },
-  now = new Date(),
-): boolean {
-  return session.revokedAt === null && session.expiresAt > now && session.admin.status === "ACTIVE";
-}
-
 export function ownedContributionWhere(userId: string, contributionId?: string) {
   return {
     userId,
