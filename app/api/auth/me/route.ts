@@ -18,5 +18,5 @@ export async function GET() {
     updatedAt: user.updatedAt,
     profile: user.profile,
   };
-  return NextResponse.json({ user: publicUser });
+  return NextResponse.json({ user: publicUser }, { headers: { "Cache-Control": "no-store, private" } });
 }
