@@ -32,7 +32,7 @@ export async function POST(request: Request) {
 
     await createSession(user.id);
     return NextResponse.json({
-      user: { id: user.id, email: user.email, displayName: user.displayName, username: user.username },
+      user: { id: user.id, email: user.email, displayName: user.displayName, username: user.username, role: user.role, contributorLevel: user.contributorLevel },
     });
   } catch (error) {
     if (error instanceof AuthRateLimitUnavailableError) {
