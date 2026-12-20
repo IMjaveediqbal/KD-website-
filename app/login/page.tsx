@@ -27,7 +27,8 @@ export default function LoginPage() {
         return;
       }
 
-      window.location.assign("/dashboard");
+      const role = data.user?.role;
+      window.location.assign(role === "ADMIN" || role === "SUPER_ADMIN" ? "/admin" : "/dashboard");
     } catch {
       setError("A network error occurred. Please try again.");
     } finally {
