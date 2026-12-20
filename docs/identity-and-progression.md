@@ -50,7 +50,8 @@ Before any environment applies it:
 3. Rehearse on a disposable clone of the deployed schema.
 4. Verify existing User IDs, contribution counts, profile counts, validation records, sessions, and audit records are unchanged.
 5. Confirm the migration can be safely re-run; all added columns/indexes/table/constraint are guarded.
-6. Do not run `prisma migrate reset`, destructive `db push`, or production migrations from this development PR.
+6. Run `prisma/tests/verify_identity_mapping.sql` against the disposable clone and retain the output with the migration rehearsal evidence.
+7. Do not run `prisma migrate reset`, destructive `db push`, or production migrations from this development PR.
 
 A separate baseline/reconciliation task is required before adopting Prisma Migrate as the production migration authority.
 
