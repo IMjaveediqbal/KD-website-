@@ -45,7 +45,7 @@ export async function POST(request: Request) {
         contributorLevel: 0,
         profile: { create: { preferredUiLanguage: "en" } },
       },
-      select: { id: true, email: true, displayName: true, username: true },
+      select: { id: true, email: true, displayName: true, username: true, role: true, contributorLevel: true },
     });
 
     await createSession(user.id);
