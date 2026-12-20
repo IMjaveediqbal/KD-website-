@@ -11,7 +11,7 @@ const reviewStatuses: ContributionStatus[] = ["SUBMITTED", "UNDER_REVIEW", "EXPE
 
 export default async function AdminHomePage() {
   const admin = await getCurrentAdmin();
-  if (!admin) redirect("/admin/login");
+  if (!admin) redirect("/login");
 
   const [users, contributions, awaitingReview, validated, audioItems, recentActivity] = await Promise.all([
     prisma.user.count(),
@@ -19,10 +19,10 @@ export default async function AdminHomePage() {
     prisma.contribution.count({ where: { status: { in: reviewStatuses } } }),
     prisma.contribution.count({ where: { status: "VALIDATED" } }),
     prisma.audioItem.count(),
-    prisma.adminAuditLog.findMany({
+    prisma.auditLog.findMany({
       take: 8,
       orderBy: { createdAt: "desc" },
-      select: { id: true, action: true, targetType: true, targetId: true, createdAt: true, admin: { select: { email: true, displayName: true } } },
+      select: { id: true, action: true, targetType: true, targetId: true, createdAt: true, actor: { select: { email: true, displayName: true } } },
     }),
   ]);
 
@@ -67,7 +67,7 @@ export default async function AdminHomePage() {
           <div><b>Contributions</b><span>Review submitted text and audio records, then approve, return, reject, or mark duplicates.</span><Link className="button buttonSmall" href="/admin/contributions">Open review queue</Link></div>
           <div><b>User accounts</b><span>Browse registered accounts and their account status without exposing password or session secrets.</span><Link className="button buttonSmall" href="/admin/users">Manage users</Link></div>
           <div><b>Audit activity</b><span>Search the complete, read-only history of privileged actions.</span><Link className="button buttonSmall" href="/admin/audit">Open audit log</Link></div>
-          <div><b>Platform security</b><span>Admin identity and sessions remain separate from contributor authentication.</span><span className="adminStatusText">Protected</span></div>
+          <div><b>Platform security</b><span>Administration uses the same canonical account and current server-authorized role as contributor access.</span><span className="adminStatusText">Protected</span></div>
         </div>
       </section>
 
@@ -79,7 +79,7 @@ export default async function AdminHomePage() {
           <div className="contributionList">
             {recentActivity.map((entry) => (
               <div className="contributionRow" key={entry.id}>
-                <div><b>{entry.action.replaceAll("_", " ")}</b><p>{entry.targetType}{entry.targetId ? ` · ${entry.targetId}` : ""} · {entry.admin.displayName || entry.admin.email}</p></div>
+                <div><b>{entry.action.replaceAll("_", " ")}</b><p>{entry.targetType}{entry.targetId ? ` · ${entry.targetId}` : ""} · {entry.actor?.displayName || entry.actor?.email || "System"}</p></div>
                 <span className="mutedLine">{entry.createdAt.toLocaleString()}</span>
               </div>
             ))}
