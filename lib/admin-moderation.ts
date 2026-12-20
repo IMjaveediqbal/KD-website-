@@ -14,7 +14,7 @@ export type ModerationResult =
 
 export async function moderateContribution(
   tx: Prisma.TransactionClient,
-  input: { contributionId: string; adminId: string; decision: ModerationDecision; note: string },
+  input: { contributionId: string; actorId: string; decision: ModerationDecision; note: string },
 ): Promise<ModerationResult> {
   const current = await tx.contribution.findUnique({
     where: { id: input.contributionId },
@@ -29,9 +29,9 @@ export async function moderateContribution(
   });
   if (updated.count !== 1) return { kind: "conflict", status: current.status };
 
-  await tx.adminAuditLog.create({
+  await tx.auditLog.create({
     data: {
-      adminId: input.adminId,
+      actorId: input.actorId,
       action: `CONTRIBUTION_${input.decision}`,
       targetType: "Contribution",
       targetId: input.contributionId,
