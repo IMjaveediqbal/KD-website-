@@ -8,10 +8,14 @@ datasource db {
 }
 
 enum Role {
+  VISITOR
   CONTRIBUTOR
   VALIDATOR
-  RESEARCHER
   EXPERT
+  RESEARCHER
+  MODERATOR
+  DATA_STEWARD
+  AUDITOR
   ADMIN
   SUPER_ADMIN
 }
@@ -37,22 +41,39 @@ enum ContributionStatus {
 }
 
 model User {
-  id                String             @id @default(cuid())
-  email             String             @unique
+  id                String                @id @default(cuid())
+  email             String                @unique
   passwordHash      String?
-  username          String?            @unique
+  username          String?               @unique
   displayName       String?
   avatarUrl         String?
-  role              Role               @default(CONTRIBUTOR)
-  status            UserStatus         @default(ACTIVE)
+  role              Role                  @default(CONTRIBUTOR)
+  status            UserStatus            @default(ACTIVE)
   emailVerifiedAt   DateTime?
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
+  canonicalAccountId String?              @unique
+  contributorLevel  Int                   @default(0)
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
   profile           Profile?
   contributions     Contribution[]
   validationRecords ValidationRecord[]
   sessions          Session[]
-  auditLogs         AuditLog[]         @relation("AuditActor")
+  auditLogs         AuditLog[]            @relation("AuditActor")
+  identityLinks     IdentityProviderLink[]
+
+  @@index([contributorLevel])
+}
+
+model IdentityProviderLink {
+  id              String   @id @default(cuid())
+  provider        String
+  providerSubject String
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt       DateTime @default(now())
+
+  @@unique([provider, providerSubject])
+  @@index([userId])
 }
 
 model Profile {
