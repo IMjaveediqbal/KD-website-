@@ -1,8 +1,10 @@
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
+import { getCanonicalWebsiteUser } from "@/lib/canonical-auth";
 
 const SESSION_COOKIE = "kd_session";
+const CANONICAL_SESSION_COOKIE = "kd_canonical_session";
 const SESSION_DAYS = 30;
 
 function hashToken(token: string) {
@@ -28,12 +30,25 @@ export async function createSession(userId: string) {
 
 export async function destroySession() {
   const store = await cookies();
+  const canonicalToken = store.get(CANONICAL_SESSION_COOKIE)?.value;
+  const apiUrl = process.env.KDA_CANONICAL_API_URL?.replace(/\\/$/, "");
+  if (canonicalToken && apiUrl) {
+    await fetch(`${apiUrl}/api/v1/auth/logout`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${canonicalToken}` },
+      cache: "no-store",
+    }).catch(() => undefined);
+  }
   const token = store.get(SESSION_COOKIE)?.value;
   if (token) await prisma.session.deleteMany({ where: { tokenHash: hashToken(token) } });
+  store.delete(CANONICAL_SESSION_COOKIE);
   store.delete(SESSION_COOKIE);
 }
 
 export async function getCurrentUser() {
+  const canonicalUser = await getCanonicalWebsiteUser();
+  if (canonicalUser !== undefined) return canonicalUser;
+
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;
