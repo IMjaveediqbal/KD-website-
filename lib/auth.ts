@@ -50,6 +50,7 @@ export async function getCurrentUser() {
           displayName: true,
           avatarUrl: true,
           role: true,
+          contributorLevel: true,
           status: true,
           emailVerifiedAt: true,
           createdAt: true,
