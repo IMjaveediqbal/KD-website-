@@ -31,7 +31,7 @@ export async function createSession(userId: string) {
 export async function destroySession() {
   const store = await cookies();
   const canonicalToken = store.get(CANONICAL_SESSION_COOKIE)?.value;
-  const apiUrl = process.env.KDA_CANONICAL_API_URL?.replace(/\\/$/, "");
+  const apiUrl = process.env.KDA_CANONICAL_API_URL?.replace(/\/$/, "");
   if (canonicalToken && apiUrl) {
     await fetch(`${apiUrl}/api/v1/auth/logout`, {
       method: "POST",
