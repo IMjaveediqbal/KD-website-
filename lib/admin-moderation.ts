@@ -25,7 +25,7 @@ export async function moderateContribution(
 
   const updated = await tx.contribution.updateMany({
     where: { id: input.contributionId, status: { in: reviewableStatuses } },
-    data: buildModerationUpdate(input.decision, input.note, input.adminId),
+    data: buildModerationUpdate(input.decision, input.note, input.actorId),
   });
   if (updated.count !== 1) return { kind: "conflict", status: current.status };
 
