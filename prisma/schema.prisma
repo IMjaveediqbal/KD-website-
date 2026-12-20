@@ -11,6 +11,9 @@ enum Role {
   VALIDATOR
   RESEARCHER
   EXPERT
+  MODERATOR
+  DATA_STEWARD
+  AUDITOR
   ADMIN
   SUPER_ADMIN
 }
@@ -90,6 +93,7 @@ model User {
   displayName       String?
   avatarUrl         String?
   role              Role                @default(CONTRIBUTOR)
+  contributorLevel  Int                 @default(0)
   status            UserStatus          @default(ACTIVE)
   emailVerifiedAt   DateTime?
   createdAt         DateTime            @default(now())
@@ -100,14 +104,18 @@ model User {
   sessions          Session[]
   auditLogs         AuditLog[]          @relation("AuditActor")
   consentEvents     ConsentEvent[]
+  legacyAdminProfile AdminAccount?
 }
 
+/// Legacy administrator metadata only. Authentication and authorization use User.
 model AdminAccount {
   id           String        @id @default(cuid())
   email        String        @unique
-  passwordHash String
+  passwordHash String?
   displayName  String?
   role         AdminRole     @default(ADMIN)
+  canonicalUserId String?    @unique
+  canonicalUser User?        @relation(fields: [canonicalUserId], references: [id], onDelete: SetNull)
   status       AdminStatus   @default(ACTIVE)
   lastLoginAt  DateTime?
   createdAt    DateTime      @default(now())
