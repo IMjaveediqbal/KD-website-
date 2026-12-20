@@ -54,3 +54,36 @@ export function buildModerationUpdate(
     rejectionReason: decision === "REJECTED" || decision === "DUPLICATE" ? note : null,
   };
 }
+
+export const userRoles = [
+  "CONTRIBUTOR",
+  "VALIDATOR",
+  "EXPERT",
+  "RESEARCHER",
+  "MODERATOR",
+  "DATA_STEWARD",
+  "AUDITOR",
+  "ADMIN",
+  "SUPER_ADMIN",
+] as const;
+
+export type UserRole = (typeof userRoles)[number];
+
+export function isUserRole(value: unknown): value is UserRole {
+  return typeof value === "string" && userRoles.some((role) => role === value);
+}
+
+/**
+ * Role changes apply to an existing canonical User. No client operation can
+ * grant SUPER_ADMIN. Only SUPER_ADMIN can appoint ADMIN or change an ADMIN.
+ */
+export function canAssignUserRole(
+  actorRole: string,
+  targetRole: string,
+  nextRole: UserRole,
+): boolean {
+  if (nextRole === "SUPER_ADMIN" || targetRole === "SUPER_ADMIN") return false;
+  if (actorRole === "SUPER_ADMIN") return true;
+  if (actorRole !== "ADMIN") return false;
+  return targetRole !== "ADMIN" && nextRole !== "ADMIN";
+}
