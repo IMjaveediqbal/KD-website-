@@ -27,7 +27,7 @@ Treat the output as confidential operational data because it contains internal W
 - Presence of an explicitly recorded Firebase provider link.
 - Per-user counts of contributions, profiles, validation records, and sessions.
 
-Duplicate groups contain SHA-256 fingerprints of normalized email/username values rather than the values themselves. The report never exports email addresses, usernames, password hashes, session tokens/hashes, or Firebase provider subjects.
+Duplicate groups contain generated group labels and Website user IDs, not the email or username values. The report never exports email addresses, usernames, password hashes, session tokens/hashes, or Firebase provider subjects.
 
 ## What it deliberately does not do
 
