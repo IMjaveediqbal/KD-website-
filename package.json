@@ -10,8 +10,8 @@
     "typecheck": "tsc --noEmit",
     "db:migrate": "prisma migrate dev",
     "db:generate": "prisma generate",
-    "admin:create": "node --env-file=.env scripts/create-admin.mjs",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "admin:bootstrap-super-admin": "node --env-file=.env scripts/bootstrap-super-admin.mjs"
   },
   "dependencies": {
     "@prisma/client": "7.10.1",
