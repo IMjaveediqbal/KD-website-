@@ -4,6 +4,7 @@ import {
   buildModerationUpdate,
   canChangeSecuritySettings,
   canManageAdministrators,
+  canAssignUserRole,
   isAdminRole,
   isContributionReviewable,
   isModerationDecision,
@@ -61,4 +62,20 @@ test("moderation update fields are mutually exclusive and preserve reviewer iden
   assert.deepEqual(buildModerationUpdate("DUPLICATE", "Already exists", "admin-1", now), {
     status: "DUPLICATE", validatedAt: null, validatedBy: null, correctionNote: null, rejectionReason: "Already exists",
   });
+});
+
+test("role promotion applies to existing contributors with strict admin boundaries", () => {
+  for (const role of ["VALIDATOR", "EXPERT", "RESEARCHER", "MODERATOR", "DATA_STEWARD", "AUDITOR", "CONTRIBUTOR"]) {
+    assert.equal(canAssignUserRole("ADMIN", "CONTRIBUTOR", role), true);
+    assert.equal(canAssignUserRole("SUPER_ADMIN", "CONTRIBUTOR", role), true);
+  }
+  assert.equal(canAssignUserRole("ADMIN", "CONTRIBUTOR", "ADMIN"), false);
+  assert.equal(canAssignUserRole("ADMIN", "CONTRIBUTOR", "SUPER_ADMIN"), false);
+  assert.equal(canAssignUserRole("ADMIN", "ADMIN", "CONTRIBUTOR"), false);
+  assert.equal(canAssignUserRole("ADMIN", "SUPER_ADMIN", "CONTRIBUTOR"), false);
+  assert.equal(canAssignUserRole("SUPER_ADMIN", "CONTRIBUTOR", "ADMIN"), true);
+  assert.equal(canAssignUserRole("SUPER_ADMIN", "ADMIN", "CONTRIBUTOR"), true);
+  assert.equal(canAssignUserRole("SUPER_ADMIN", "SUPER_ADMIN", "CONTRIBUTOR"), false);
+  assert.equal(canAssignUserRole("SUPER_ADMIN", "CONTRIBUTOR", "SUPER_ADMIN"), false);
+  assert.equal(canAssignUserRole("CONTRIBUTOR", "CONTRIBUTOR", "VALIDATOR"), false);
 });
