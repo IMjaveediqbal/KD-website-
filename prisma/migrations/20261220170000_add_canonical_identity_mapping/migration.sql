@@ -31,9 +31,9 @@ BEGIN
       CHECK ("contributorLevel" >= 0);
   END IF;
 END
-$;
+$$;
 
-DO $
+DO $$
 BEGIN
   IF NOT EXISTS (
     SELECT 1
