@@ -6,7 +6,8 @@ const COOKIE = "kd_canonical_session";
 export async function getCanonicalWebsiteUser() {
   const token = (await cookies()).get(COOKIE)?.value;
   const apiUrl = process.env.KDA_CANONICAL_API_URL?.replace(/\/$/, "");
-  if (!token || !apiUrl) return null;
+  if (!token) return undefined;
+  if (!apiUrl) return null;
 
   try {
     const response = await fetch(`${apiUrl}/api/v1/auth/me`, {
