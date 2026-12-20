@@ -9,7 +9,9 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "db:migrate": "prisma migrate dev",
-    "db:generate": "prisma generate"
+    "db:generate": "prisma generate",
+    "reconcile:report": "node scripts/reconciliation/report.mjs",
+    "test:reconciliation": "node --test scripts/reconciliation/*.test.mjs"
   },
   "dependencies": {
     "@prisma/client": "6.19.0",
