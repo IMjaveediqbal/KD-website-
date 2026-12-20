@@ -39,6 +39,7 @@ enum ContributionStatus {
 model User {
   id                String             @id @default(cuid())
   email             String             @unique
+  canonicalAccountId String?            @unique
   passwordHash      String?
   username          String?            @unique
   displayName       String?
