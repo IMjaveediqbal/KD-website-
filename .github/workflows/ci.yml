@@ -15,5 +15,6 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npx prisma generate
+      - run: npm run test:reconciliation
       - run: npm run typecheck
       - run: npm run build
