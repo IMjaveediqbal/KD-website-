@@ -88,6 +88,7 @@ export async function POST(request: Request) {
       user = await prisma.user.create({
         data: {
           email,
+          emailVerifiedAt: new Date(),
           displayName: session.contributor.display_name,
           canonicalAccountId: session.contributor.id,
           role: "CONTRIBUTOR",
