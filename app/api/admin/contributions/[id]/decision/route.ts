@@ -34,7 +34,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
 
   try {
     const result = await prisma.$transaction((tx) =>
-      moderateContribution(tx, { contributionId: id, adminId: admin.id, decision, note })
+      moderateContribution(tx, { contributionId: id, actorId: admin.id, decision, note })
     );
 
     if (result.kind === "missing") return NextResponse.json({ error: "Contribution not found." }, { status: 404 });
