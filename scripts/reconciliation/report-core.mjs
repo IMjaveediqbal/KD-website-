@@ -1,10 +1,4 @@
-import { createHash } from "node:crypto";
-
 const normalize = (value) => typeof value === "string" ? value.trim().toLowerCase() : null;
-
-function digest(value) {
-  return createHash("sha256").update(value).digest("hex").slice(0, 16);
-}
 
 function duplicateGroups(users, field) {
   const groups = new Map();
@@ -18,12 +12,12 @@ function duplicateGroups(users, field) {
 
   return [...groups.entries()]
     .filter(([, ids]) => ids.length > 1)
-    .map(([key, userIds]) => ({
-      keyFingerprint: digest(key),
+    .map(([, userIds]) => ({
+      groupId: `group-${userIds.slice().sort().join("-")}`,
       userIds: userIds.sort(),
       count: userIds.length,
     }))
-    .sort((a, b) => a.keyFingerprint.localeCompare(b.keyFingerprint));
+    .sort((a, b) => a.groupId.localeCompare(b.groupId));
 }
 
 /**
