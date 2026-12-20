@@ -8,7 +8,7 @@ export type UserStatusChangeResult =
 
 export async function changeUserStatus(
   tx: Prisma.TransactionClient,
-  input: { userId: string; adminId: string; status: Extract<UserStatus, "ACTIVE" | "SUSPENDED"> },
+  input: { userId: string; actorId: string; status: Extract<UserStatus, "ACTIVE" | "SUSPENDED"> },
 ): Promise<UserStatusChangeResult> {
   const user = await tx.user.findUnique({
     where: { id: input.userId },
@@ -22,9 +22,9 @@ export async function changeUserStatus(
   if (input.status === "SUSPENDED") {
     await tx.session.deleteMany({ where: { userId: input.userId } });
   }
-  await tx.adminAuditLog.create({
+  await tx.auditLog.create({
     data: {
-      adminId: input.adminId,
+      actorId: input.actorId,
       action: input.status === "SUSPENDED" ? "USER_SUSPENDED" : "USER_RESTORED",
       targetType: "User",
       targetId: input.userId,
