@@ -24,10 +24,26 @@ BEGIN
     SELECT 1
     FROM pg_constraint
     WHERE conname = 'User_contributorLevel_nonnegative_check'
+      AND conrelid = '"User"'::regclass
   ) THEN
     ALTER TABLE "User"
       ADD CONSTRAINT "User_contributorLevel_nonnegative_check"
       CHECK ("contributorLevel" >= 0);
+  END IF;
+END
+$;
+
+DO $
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1
+    FROM pg_constraint
+    WHERE conname = 'User_canonicalAccountId_nonempty_check'
+      AND conrelid = '"User"'::regclass
+  ) THEN
+    ALTER TABLE "User"
+      ADD CONSTRAINT "User_canonicalAccountId_nonempty_check"
+      CHECK ("canonicalAccountId" IS NULL OR length(btrim("canonicalAccountId")) > 0);
   END IF;
 END
 $$;
@@ -53,6 +69,7 @@ BEGIN
     SELECT 1
     FROM pg_constraint
     WHERE conname = 'IdentityProviderLink_userId_fkey'
+      AND conrelid = '"IdentityProviderLink"'::regclass
   ) THEN
     ALTER TABLE "IdentityProviderLink"
       ADD CONSTRAINT "IdentityProviderLink_userId_fkey"
