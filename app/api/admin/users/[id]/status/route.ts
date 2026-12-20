@@ -30,7 +30,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
 
   try {
     const result = await prisma.$transaction((tx) =>
-      changeUserStatus(tx, { userId: id, adminId: admin.id, status })
+      changeUserStatus(tx, { userId: id, actorId: admin.id, status })
     );
 
     if (result.kind === "missing") return NextResponse.json({ error: "User account not found." }, { status: 404 });
