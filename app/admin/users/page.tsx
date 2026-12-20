@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentAdmin } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
 import UserStatusAction from "./user-status-action";
+import UserRoleAction from "./user-role-action";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,7 @@ type Props = { searchParams: Promise<{ q?: string; page?: string }> };
 
 export default async function AdminUsersPage({ searchParams }: Props) {
   const admin = await getCurrentAdmin();
-  if (!admin) redirect("/admin/login");
+  if (!admin) redirect("/login");
 
   const params = await searchParams;
   const query = (params.q || "").trim().slice(0, 80);
@@ -34,7 +35,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
     take: pageSize,
     select: {
       id: true, email: true, username: true, displayName: true,
-      status: true, createdAt: true, emailVerifiedAt: true,
+      status: true, role: true, contributorLevel: true, createdAt: true, emailVerifiedAt: true,
       _count: { select: { contributions: true } },
     },
   });
@@ -54,11 +55,11 @@ export default async function AdminUsersPage({ searchParams }: Props) {
         <div className="reviewList">
           {users.map((user) => (
             <article className="reviewCard" key={user.id}>
-              <div className="reviewMeta"><span>{user.status}</span><span>{user._count.contributions} contributions</span><span>Joined {user.createdAt.toLocaleDateString()}</span><span>{user.emailVerifiedAt ? "Email verified" : "Email not verified"}</span></div>
+              <div className="reviewMeta"><span>{user.status}</span><span>{user._count.contributions} contributions</span><span>Level {user.contributorLevel}</span><span>Role: {user.role}</span><span>Joined {user.createdAt.toLocaleDateString()}</span><span>{user.emailVerifiedAt ? "Email verified" : "Email not verified"}</span></div>
               <h2>{user.displayName || user.username || "Unnamed user"}</h2>
               <p>{user.email}</p>
               <div className="mutedLine">{user.username ? `@${user.username}` : "No username"} · Account ID: {user.id}</div>
-              <UserStatusAction userId={user.id} status={user.status} />
+              <UserRoleAction userId={user.id} currentRole={user.role} actorRole={admin.role} /><UserStatusAction userId={user.id} status={user.status} />
             </article>
           ))}
         </div>
