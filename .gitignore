@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+build/
+*.tsbuildinfo
+
+# Local environment files hold secrets; only the example is committed.
+.env
+.env*.local
+.env.development
+.env.production
+.env.test
+
+# Logs and OS files
+npm-debug.log*
+.DS_Store
