@@ -47,7 +47,7 @@ function getApiBaseUrl(): URL {
     throw new Error("Non-production API URLs must use HTTPS or loopback HTTP.");
   }
 
-  url.pathname = url.pathname.replace(/\\/+$/, "") + "/";
+  url.pathname = url.pathname.replace(/\/+$/, "") + "/";
   return url;
 }
 
